@@ -68,3 +68,12 @@ class TestBusinessRules(TestCase):
         pairs = list(service.index_rows(ROWS))
         self.assertEqual(len(set(pairs)), len(pairs))
         self.assertGreater(len(pairs), len(ROWS))
+
+    def test_prohibits_round_trip_and_metric_validation(self):
+        row = dict(ROWS[0], ref='ban-night', prohibits=['night_hours', 'security_escort'])
+        stored, denied = service.apply_patch([], [row], 1)
+        self.assertEqual(denied, [])
+        self.assertEqual(stored[0]['prohibits'], ['night_hours', 'security_escort'])
+        stored, denied = service.apply_patch([], [dict(ROWS[0], ref='ban-bad', prohibits=['not_a_metric'])], 1)
+        self.assertEqual(stored, [])
+        self.assertEqual([row['code'] for row in denied], ['unknown_prohibited_metric'])

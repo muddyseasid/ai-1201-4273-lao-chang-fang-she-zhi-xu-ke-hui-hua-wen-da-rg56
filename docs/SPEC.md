@@ -8,13 +8,14 @@
 - `POST /api/releases` 接受 `command`、`expected`、`reason`、按模块传递的 `operations`、`withdrawals` 或独立 `restore`。每项变更全量替换同键记录，`{"ref":"物料标识","delete":true}` 删除原记录。相同命令重试返回原回执；以同一标识提交不同内容返回 409。
 - `GET /api/status` 返回已提交的版本号、当前模块摘要和最近 15 次发布。每条查询也记录版本、请求者和结果数量。有效期及窗口为 `[starts, ends)`，时间字段按 UTC 秒处理，样本用独立重放时钟。
 - 结果信用度与候选筛选属于业务规则。主要文本通道以标题、别名和原文的命中权重结合当前可见集合的逆文档频率打分；另一条按业务字段独立召回。秩融合对每路第 r 位累加 `权重 / (常数 + r)`，同分按记录号。窗口、权限、禁用和版本条件仍能淘汰命中项。
+- 同一请求可核对多项拍摄事项。交付预算内优先选择能逐项佐证的引文组合，而不是按名次截断；未被佐证的事项记为缺证。存在缺证，或可见禁止条款（`prohibits`）与已放行事项的度量冲突时，`context.decision` 为 `ask-permit_review`（待复核）；全部覆盖且无冲突为 `ask-permit_ready`（可开拍）；无可交付候选仍为 `ask-permit_no_action`。逐项结论见 `context.evidence.items`，冲突条款见 `context.evidence.conflicts`。
 
 ## 发布表字段
 
 | 模块表 | 职责 | 字段 |
 |---|---|---|
 | `shoot_terms` | 组合词条按业务域和有效期解析，再沿别名展开。 | `form`, `expansions`, `scope`, `priority` |
-| `permit_passages` | 维护倒排索引，并把业务域的独立召回与词语召回做秩融合。 | `label`, `group`, `field`, `keywords`, `location_code`, `quality`, `topics`, `access_class`, `clause_family`, `issued_at`, `clause_version`, `area_capacity`, `outlet_distance`, `clause_age`, `lot_distance`, `night_hours`, `operator_refs`, `lighting_noise`, `authorization_days`, `security_escort`, `permit_id_matches`, `lot_boundary_error`, `expired_appendices`, `signed_revisions`, `version_pause`, `liability_windows`, `excerpt_chars`, `venue_mentions`, `context_distance`, `scope_confidence` |
+| `permit_passages` | 维护倒排索引，并把业务域的独立召回与词语召回做秩融合。 | `label`, `group`, `field`, `keywords`, `location_code`, `quality`, `topics`, `access_class`, `clause_family`, `issued_at`, `clause_version`, `prohibits`, `area_capacity`, `outlet_distance`, `clause_age`, `lot_distance`, `night_hours`, `operator_refs`, `lighting_noise`, `authorization_days`, `security_escort`, `permit_id_matches`, `lot_boundary_error`, `expired_appendices`, `signed_revisions`, `version_pause`, `liability_windows`, `excerpt_chars`, `venue_mentions`, `context_distance`, `scope_confidence` |
 | `location_context` | 用场地工种标签消歧续问中的空间指代 | `tags`, `minimum`, `boost` |
 | `permit_entitlement` | 按经办人及允许的场地范围再次核对访问 | `target`, `actors`, `allowed` |
 | `revision_embargo` | 有同系新版时旧条款不进入引用 | `field`, `ceiling`, `tenure` |

@@ -265,6 +265,15 @@ def validate_request_filters(submitted):
         raise ContractError('unknown_business_field', min(extras))
     return checked
 
+MEASUREMENT_NAMES = frozenset((
+    'area_capacity', 'outlet_distance', 'clause_age', 'lot_distance', 'night_hours',
+    'operator_refs', 'lighting_noise', 'authorization_days', 'security_escort',
+    'permit_id_matches', 'lot_boundary_error', 'expired_appendices', 'signed_revisions',
+    'version_pause', 'liability_windows', 'excerpt_chars', 'venue_mentions',
+    'context_distance', 'scope_confidence',
+))
+
+
 def extract_measurements(row):
     resolved = {}
     if 'area_capacity' in row:

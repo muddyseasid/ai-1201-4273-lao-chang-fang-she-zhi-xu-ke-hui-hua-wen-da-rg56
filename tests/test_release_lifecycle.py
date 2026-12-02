@@ -120,3 +120,42 @@ class TestReleaseLifecycle(TestCase):
         self.assertEqual(self.engine.lookup(self.sample['recheck'])['result'], [])
         other = self.engine.lookup(self.sample['recheck'] | {'actor':'guest', 'scope':'other'})
         self.assertNotIn('continued', other['context'])
+
+    def test_late_prohibition_clause_reverses_clearance_to_review(self):
+        # TRAP-63: the same question is re-judged once a conflicting prohibition is on file.
+        self.engine.publish(self.sample['seed'])
+        initial = self.engine.lookup(self.sample['demand'])
+        self.assertEqual(initial['context']['decision'], 'ask-permit_ready')
+        prohibition = {'command': 'late-prohibition', 'expected': 1, 'reason': '补录夜拍禁止条款',
+                       'operations': {'permit_passages': [PROHIBITION_ROW]}}
+        self.engine.publish(prohibition)
+        revised = self.engine.lookup(self.sample['demand'])
+        self.assertEqual(revised['context']['decision'], 'ask-permit_review')
+        self.assertEqual([row['ref'] for row in revised['result']], ['replacement-a'])
+        conflicts = revised['context']['evidence']['conflicts']
+        self.assertEqual(conflicts, [{'ref': 'night-ban', 'items': ['min_escort_count'],
+                                      'metrics': ['security_escort']}])
+        self.assertEqual(revised['reasons'].get('prohibition_conflict'), 1)
+
+
+PROHIBITION_ROW = {
+    'ref': 'night-ban',
+    'label': '二号厂房夜拍禁止条款',
+    'group': 'north',
+    'field': '📋 夜拍 照明禁止条款。二号厂房 夜拍 期间禁止一切明火。',
+    'keywords': ['夜间拍摄'],
+    'location_code': 'east-yard',
+    'starts': 19900,
+    'ends': None,
+    'quality': 0.9,
+    'topics': ['night'],
+    'access_class': 'permit-site',
+    'clause_family': 'ban-family',
+    'issued_at': 19995,
+    'clause_version': 'ban-edition-1',
+    'area_capacity': 30.0,
+    'lot_distance': 20.0,
+    'security_escort': 2.0,
+    'lighting_noise': 30.0,
+    'prohibits': ['security_escort'],
+}

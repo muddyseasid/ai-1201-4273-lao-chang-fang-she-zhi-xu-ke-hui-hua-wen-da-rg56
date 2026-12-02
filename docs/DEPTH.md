@@ -24,3 +24,6 @@
 | TRAP-26 | 两个调用方不能用同一旧版本各自推进发布。 | `src/locationclause/desk.py` | `tests/test_release_lifecycle.py::TestReleaseLifecycle::test_stale_revision_does_not_publish` |
 | TRAP-14 | 同一批内重复业务键被一并隔离。 | `src/locationclause/shoot_terms/service.py` | `tests/test_shoot_terms.py::TestBusinessRules::test_reject_duplicate_references` |
 | TRAP-45 | 引用的开区间位置准确保留了多字节与组合字符。 | `src/locationclause/citation_spans/decisions.py` | `tests/test_citation_spans.py::TestBusinessRules::test_source_character_offsets` |
+| TRAP-61 | 引文预算内按组合逐项佐证，唯一佐证排名靠后也不被名次截断。 | `src/locationclause/permit_answer/publication.py` | `tests/test_permit_answer.py::TestBusinessRules::test_combination_search_finds_full_cover_beyond_greedy` |
+| TRAP-62 | 引文只覆盖部分事项时其余事项仍为缺证，结论改判待复核。 | `src/locationclause/permit_answer/publication.py` | `tests/test_permit_answer.py::TestBusinessRules::test_unproven_items_stay_missing_and_force_review` |
+| TRAP-63 | 补录禁止条款与放行证据冲突时，同一问答改判待复核。 | `src/locationclause/permit_answer/publication.py` | `tests/test_release_lifecycle.py::TestReleaseLifecycle::test_late_prohibition_clause_reverses_clearance_to_review` |

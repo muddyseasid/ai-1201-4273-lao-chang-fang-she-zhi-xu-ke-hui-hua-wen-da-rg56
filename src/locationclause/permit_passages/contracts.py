@@ -2,7 +2,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from math import log1p
 
-from ..schema import ContractError, amount, extract_measurements, instant, integer, key, number, phrase, strings, temporal, terms, text
+from ..schema import ContractError, MEASUREMENT_NAMES, amount, extract_measurements, instant, integer, key, number, phrase, strings, temporal, terms, text
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,8 +52,18 @@ class PermitPassage:
 def string_tags(value, name):
     return strings(value, name, lambda part, field: phrase(text(part, field, 72)))
 
+
+def prohibited_metrics(value, name):
+    entries = strings(value, name, lambda item, field: key(item, field))
+    unknown = sorted(set(entries) - MEASUREMENT_NAMES)
+    if unknown:
+        raise ContractError('unknown_prohibited_metric', min(unknown))
+    return entries
+
+
 ROW_FIELDS = {
     'source_trace': lambda value, name: validate_supplier_trace(value, name),
+    'prohibits': prohibited_metrics,
     'search_hint': string_tags,
     'location_code': key,
     'display_note': key,
